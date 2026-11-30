@@ -3,6 +3,9 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Profile } from '@/lib/types';
+import type { CookieOptions } from '@supabase/ssr';
+type CookieToSet = { name: string; value: string; options?: CookieOptions };
+
 
 export async function createServerSupabase() {
   const cookieStore = await cookies();
@@ -12,7 +15,7 @@ export async function createServerSupabase() {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (list) => {
+        setAll: (list: CookieToSet[]) => {
           try {
             list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
