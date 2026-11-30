@@ -1,0 +1,9 @@
+{
+  "name": "Склад — учёт запчастей",
+  "short_name": "Склад",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#132a59",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,31 @@
+# Ежедневная резервная копия базы данных (pg_dump) — хранится 30 дней в артефактах GitHub.
+# Нужен секрет репозитория SUPABASE_DB_URL (Supabase → Project Settings → Database → Connection string → URI, режим Session).
+# Репозиторий должен быть ПРИВАТНЫМ.
+name: DB backup
+on:
+  schedule:
+    - cron: '0 20 * * *'   # 01:00 по Алматы
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          STAMP=$(date -u +%Y-%m-%d_%H%M)
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=private --schema=auth --schema=storage -f "wms_$STAMP.dump"
+          ls -lh wms_*.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wms-backup-${{ github.run_id }}
+          path: wms_*.dump
+          retention-days: 30
